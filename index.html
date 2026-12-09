@@ -24,6 +24,23 @@ button,input,select{font:inherit;font-size:16px}
 </style>
 </head>
 <body>
+<style>
+html:not(.ok) body>:not(#giris){display:none!important}
+html.ok #giris{display:none}
+#giris{position:fixed;inset:0;z-index:50;background:var(--navy);display:grid;place-items:center;padding:16px;border-top:6px solid var(--or)}
+.gkart{background:var(--card);border-radius:18px;padding:clamp(22px,4vw,34px);width:min(420px,100%);display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gkart .logo{font:900 44px/1 "Red Hat Display",sans-serif;color:var(--or);letter-spacing:-1px}
+.gkart h2{font-size:24px}.gmsg{color:var(--no);font-weight:700;margin:0;min-height:1.4em;font-size:14px}
+</style>
+<div id="giris"><form id="gForm" class="gkart" novalidate>
+  <div class="logo">MBA</div>
+  <div><h2>LGS Deneme Değerlendirme</h2><p class="hint">MBA Okulları • Serik Kampüsü</p></div>
+  <label class="f">Kullanıcı adı<input id="gAd" autocomplete="username" autocapitalize="off"></label>
+  <label class="f">Şifre<input id="gSif" type="password" autocomplete="current-password"></label>
+  <label class="hint" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="gHat" style="width:20px;height:20px"> Beni bu cihazda hatırla</label>
+  <button class="btn or" type="submit">Giriş yap</button>
+  <p class="gmsg" id="gMsg" role="alert"></p>
+</form></div>
 
 <style>
 .top{background:var(--navy);color:#fff;border-bottom:5px solid var(--or)}
@@ -57,7 +74,21 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   <div class="logo">MBA</div>
   <div><h1>LGS Deneme Değerlendirme</h1><p>MBA Okulları • Serik Kampüsü • 8. sınıf</p></div>
   <div class="st" id="durum">Hazır</div>
+  <button class="btn gh mini" id="cikis" style="color:#fff;border-color:rgba(255,255,255,.45)">Çıkış</button>
 </div></header>
+<script>
+{const H='e12a33127ff84f972c7dff7700cd5f3965aafd72ce4cce1e0b8c5f25c51242ad',K='mba-giris',$g=id=>document.getElementById(id);
+const ac=()=>document.documentElement.classList.add('ok');
+try{if(sessionStorage.getItem(K)===H||localStorage.getItem(K)===H)ac()}catch(e){}
+if(!document.documentElement.classList.contains('ok'))setTimeout(()=>$g('gAd').focus(),50);
+$g('gForm').addEventListener('submit',async e=>{e.preventDefault();
+  const a=$g('gAd').value.trim().toLocaleLowerCase('tr'),s=$g('gSif').value;
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('mba-lgs|'+a+'|'+s));
+  const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(h===H){try{sessionStorage.setItem(K,H);if($g('gHat').checked)localStorage.setItem(K,H)}catch(e){}$g('gMsg').textContent='';$g('gSif').value='';ac()}
+  else{$g('gMsg').textContent='Kullanıcı adı veya şifre hatalı.';$g('gSif').value='';$g('gSif').focus()}});
+$g('cikis').addEventListener('click',()=>{try{sessionStorage.removeItem(K);localStorage.removeItem(K)}catch(e){}document.documentElement.classList.remove('ok');$g('gAd').value='';$g('gAd').focus()})}
+</script>
 <nav class="steps" aria-label="Adımlar">
   <button data-go="anahtar" aria-current="true"><span>1</span>Cevap anahtarı</button>
   <button data-go="ogrenci"><span>2</span>Öğrenci ve optik form</button>
