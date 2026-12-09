@@ -104,6 +104,8 @@ $g('cikis').addEventListener('click',()=>{try{sessionStorage.removeItem(K);local
 .q:nth-child(odd){background:var(--orl)}
 .q b{width:22px;text-align:right;font-size:13px;margin-right:4px}
 .q.unk{background:var(--wa)}
+.q.ipt{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px)}.q.ipt .bb{opacity:.35}.q i.ip{color:var(--mut)}
+#iptBtn[aria-pressed=true]{background:var(--no);color:#fff;border-color:var(--no)}
 .bb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--or);background:transparent;color:var(--or);font:700 12px "Red Hat Text";cursor:pointer;padding:0}
 .bb.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .bb.ok{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -116,13 +118,15 @@ $g('cikis').addEventListener('click',()=>{try{sessionStorage.removeItem(K);local
 <main>
 <section id="anahtar" class="panel">
   <h2>1. Cevap anahtarı</h2>
-  <p class="hint">Yuvarlağa dokunarak doğru şıkkı seçin ya da her dersin altındaki kutuya cevapları art arda yazın (örn. BDABC…). Bilinmeyen soru için “-” yazın; o soru değerlendirmeye alınmaz.</p>
+  <p class="hint">Yuvarlağa dokunarak doğru şıkkı seçin ya da her dersin altındaki kutuya cevapları art arda yazın (örn. BDABC…). Bilinmeyen soru için “-” yazın; o soru değerlendirmeye alınmaz. İptal edilen soruları “İptal soru işaretle” ile işaretleyin ya da kutuya “X” yazın.</p>
   <div class="row" style="margin-top:14px">
     <label class="f" style="flex:2 1 260px">Sınav adı<input id="sAd" placeholder="LGS Deneme Sınavı 1"></label>
     <label class="f">Sınav tarihi<input id="sTarih" type="date"></label>
     <div><div class="hint" style="margin:0 0 4px;font-weight:700;font-size:13px">Kitapçık</div>
       <div class="seg" id="kitSeg"><button data-k="A" aria-pressed="true">A kitapçığı</button><button data-k="B" aria-pressed="false">B kitapçığı</button><button data-k="T" aria-pressed="false">Tek kitapçık</button></div></div>
     <button class="btn gh" id="sifirla" style="color:var(--no);border-color:var(--no)">Sıfırla</button>
+    <button class="btn gh" id="iptBtn" aria-pressed="false">İptal soru işaretle</button>
+    <label class="f" style="flex:0 1 230px">İptal sorular<select id="iptSec"><option value="dogru">Herkese doğru sayılsın</option><option value="dis">Değerlendirme dışı kalsın</option></select></label>
   </div>
   <div class="grid" id="keyGrid"></div>
   <div class="row" style="margin-top:16px"><button class="btn or" data-go="ogrenci">Öğrenci girişine geç →</button><span class="hint" id="keyInfo"></span></div>
@@ -201,7 +205,7 @@ const blank=()=>Object.fromEntries(D.map(d=>[d.id,Array(d.n).fill('')]));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const fmt=x=>x.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
-let ayar={ad:'',tarih:'',tek:false,keys:{A:blank(),B:blank()}};
+let ayar={ad:'',tarih:'',tek:false,iptal:'dogru',keys:{A:blank(),B:blank()}};
 const kk=k=>ayar.tek?'A':(k==='B'?'B':'A'),kitAd=k=>ayar.tek?'Tek':kk(k);
 let ogr=[];let kit='A';let cur=null;
 
@@ -218,7 +222,7 @@ function fix(a){const k=blank();for(const d of D){const s=(a&&a[d.id])||[];for(l
 
 // ---------- puanlama ----------
 function puan(o){const key=ayar.keys[kk(o.kit)];const r={top:{d:0,y:0,b:0,net:0},agr:0};
-  for(const d of D){let dg=0,y=0,b=0;for(let i=0;i<d.n;i++){const k=key[d.id][i];if(!O.includes(k))continue;const c=o.cev[d.id][i];if(!c||c==='?')b++;else if(c===k)dg++;else y++}
+  for(const d of D){let dg=0,y=0,b=0;for(let i=0;i<d.n;i++){const k=key[d.id][i];if(k==='X'){if(ayar.iptal!=='dis')dg++;continue}if(!O.includes(k))continue;const c=o.cev[d.id][i];if(!c||c==='?')b++;else if(c===k)dg++;else y++}
     const net=dg-y/3;r[d.id]={d:dg,y,b,net,say:dg+y+b};r.top.d+=dg;r.top.y+=y;r.top.b+=b;r.top.net+=net;r.agr+=net*d.w}
   r.lgs=Math.max(100,Math.min(500,LP0+D.reduce((t,d)=>t+r[d.id].net*LP[d.id],0)));
   return r}
@@ -227,18 +231,20 @@ function puan(o){const key=ayar.keys[kk(o.kit)];const r={top:{d:0,y:0,b:0,net:0}
 function grid(el,cev,mode){
   const key=mode==='st'?ayar.keys[kk($('oKit').value)]:null;
   el.innerHTML=D.map(d=>`<div class="ders"><h3>${d.ad}<small>${d.n} soru</small></h3>${cev[d.id].map((v,i)=>{
-    const k=key?key[d.id][i]:'';const unk=v==='?';
-    return `<div class="q${unk?' unk':''}"><b>${i+1}</b>${O.map(o=>{let c='bb';if(v===o){c+=mode==='st'&&O.includes(k)?(o===k?' ok':' no'):' on'}else if(mode==='st'&&o===k&&v)c+=' key';
-      return `<button class="${c}" data-s="${d.id}" data-q="${i}" data-o="${o}" aria-label="${d.ad} ${i+1} ${o}" aria-pressed="${v===o}">${o}</button>`}).join('')}${v==='*'?'<i>ÇİFT</i>':''}</div>`}).join('')}
-    ${mode==='key'?`<div class="qk"><input data-hz="${d.id}" maxlength="${d.n}" aria-label="${d.ad} hızlı giriş" value="${esc(cev[d.id].map(x=>O.includes(x)?x:'-').join('').replace(/-+$/,''))}"></div>`:''}</div>`).join('')}
-function keyInfo(){const k=ayar.keys[kit];let t=0,f=0;for(const d of D){t+=d.n;f+=k[d.id].filter(x=>O.includes(x)).length}
-  $('keyInfo').textContent=`${ayar.tek?'Tek kitapçık':kit+' kitapçığı'}: ${f}/${t} sorunun cevabı girildi.`}
+    const k=key?key[d.id][i]:'';const unk=v==='?';const ip=(mode==='key'?v:k)==='X';
+    return `<div class="q${unk?' unk':''}${ip?' ipt':''}"><b>${i+1}</b>${O.map(o=>{let c='bb';if(v===o){c+=mode==='st'&&O.includes(k)?(o===k?' ok':' no'):' on'}else if(mode==='st'&&o===k&&v)c+=' key';
+      return `<button class="${c}" data-s="${d.id}" data-q="${i}" data-o="${o}" aria-label="${d.ad} ${i+1} ${o}" aria-pressed="${v===o}">${o}</button>`}).join('')}${v==='*'?'<i>ÇİFT</i>':''}${ip?'<i class="ip">İPTAL</i>':''}</div>`}).join('')}
+    ${mode==='key'?`<div class="qk"><input data-hz="${d.id}" maxlength="${d.n}" aria-label="${d.ad} hızlı giriş" value="${esc(cev[d.id].map(x=>O.includes(x)||x==='X'?x:'-').join('').replace(/-+$/,''))}"></div>`:''}</div>`).join('')}
+function keyInfo(){const k=ayar.keys[kit];let t=0,f=0,ip=0;for(const d of D){t+=d.n;f+=k[d.id].filter(x=>O.includes(x)||x==='X').length;ip+=k[d.id].filter(x=>x==='X').length}
+  $('keyInfo').textContent=`${ayar.tek?'Tek kitapçık':kit+' kitapçığı'}: ${f}/${t} sorunun cevabı girildi${ip?`, ${ip} soru iptal`:''}.`}
 function segSync(){if(ayar.tek)kit='A';for(const x of $('kitSeg').children)x.setAttribute('aria-pressed',ayar.tek?x.dataset.k==='T':x.dataset.k===kit);$('oKit').closest('label').hidden=ayar.tek}
 function drawKey(){segSync();grid($('keyGrid'),ayar.keys[kit],'key');keyInfo()}
-$('keyGrid').addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)return;const a=ayar.keys[kit][b.dataset.s];const i=+b.dataset.q;a[i]=a[i]===b.dataset.o?'':b.dataset.o;drawKey();saveAyar()});
-$('keyGrid').addEventListener('change',e=>{const s=e.target.dataset.hz;if(!s)return;const v=e.target.value.toUpperCase().replace(/[^ABCD\-?]/g,'');const a=ayar.keys[kit][s];for(let i=0;i<a.length;i++)a[i]=O.includes(v[i])?v[i]:'';drawKey();saveAyar()});
+$('keyGrid').addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)return;const a=ayar.keys[kit][b.dataset.s];const i=+b.dataset.q;a[i]=ipMod?(a[i]==='X'?'':'X'):(a[i]===b.dataset.o?'':b.dataset.o);drawKey();saveAyar()});
+$('keyGrid').addEventListener('change',e=>{const s=e.target.dataset.hz;if(!s)return;const v=e.target.value.toUpperCase().replace(/[İI]/g,'X').replace(/[^ABCDX\-?]/g,'');const a=ayar.keys[kit][s];for(let i=0;i<a.length;i++)a[i]=O.includes(v[i])||v[i]==='X'?v[i]:'';drawKey();saveAyar()});
 $('kitSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.k==='T';if(t!==ayar.tek){ayar.tek=t;saveAyar()}if(!t)kit=b.dataset.k;sfr(0);drawKey()});
 let sfrT=null;function sfr(on){clearTimeout(sfrT);const b=$('sifirla');b.dataset.on=on?'1':'';b.textContent=on?`Eminim, ${ayar.tek?'tek kitapçık':kit+' kitapçığı'} anahtarını sil`:'Sıfırla';if(on)sfrT=setTimeout(()=>sfr(0),5000)}
+let ipMod=false;$('iptBtn').addEventListener('click',()=>{ipMod=!ipMod;$('iptBtn').setAttribute('aria-pressed',ipMod);$('iptBtn').textContent=ipMod?'İptal işaretleme açık — bitirmek için dokunun':'İptal soru işaretle';$('keyInfo').textContent=ipMod?'İptal edilecek sorunun satırındaki herhangi bir yuvarlağa dokunun; tekrar dokunmak iptali kaldırır.':''});
+$('iptSec').addEventListener('change',e=>{ayar.iptal=e.target.value;saveAyar()});
 $('sifirla').addEventListener('click',()=>{if(!$('sifirla').dataset.on)return sfr(1);ayar.keys[kit]=blank();sfr(0);drawKey();saveAyar();$('keyInfo').textContent=(ayar.tek?'Tek kitapçık':kit+' kitapçığı')+' anahtarı sıfırlandı.'});
 $('sAd').addEventListener('input',e=>{ayar.ad=e.target.value;saveAyar()});
 $('sTarih').addEventListener('input',e=>{ayar.tarih=e.target.value;saveAyar()});
@@ -342,16 +348,16 @@ function rapor(){const L=sirali();const ad=ayar.ad||'LGS Deneme Sınavı';const 
   h+=`<div style="display:flex;gap:10px;margin-top:16px">${[['Öğrenci',L.length],['Ort. LGS puanı',fmt(ort(L,x=>x.p.lgs))],['Ort. toplam net',fmt(ort(L,x=>x.p.top.net))],['En yüksek LGS puanı',L.length?fmt(L[0].p.lgs):'-']].map((a,i)=>`<div style="flex:1;background:${i===1?'#F07D00':'#1B2A5C'};color:#fff;border-radius:8px;padding:8px 12px"><div style="font-size:10px">${a[0]}</div><div style="font:900 22px 'Red Hat Display'">${a[1]}</div></div>`).join('')}</div>`;
   h+=bar('DERS ORTALAMALARI')+`<table ${T}><tr><th ${th}>Ders</th><th ${th}>Soru</th><th ${th}>Ort. doğru</th><th ${th}>Ort. yanlış</th><th ${th}>Ort. boş</th><th ${th}>Ort. net</th><th ${th}>Başarı %</th></tr>${D.map(d=>{const n=ort(L,x=>x.p[d.id].net);const say=ayar.keys.A[d.id].filter(x=>O.includes(x)).length;return `<tr>${td(d.ad,'text-align:left;font-weight:700')}${td(d.n)}${td(fmt(ort(L,x=>x.p[d.id].d)))}${td(fmt(ort(L,x=>x.p[d.id].y)))}${td(fmt(ort(L,x=>x.p[d.id].b)))}${td(fmt(n),'font-weight:700')}${td(say?'%'+fmt(n/say*100):'-')}</tr>`}).join('')}</table>`;
   h+=bar('ÖĞRENCİ SIRALAMASI')+`<table ${T}><tr><th ${th}>Sıra</th><th ${th}>Adı soyadı</th><th ${th}>No</th><th ${th}>Şube</th><th ${th}>Kit.</th>${D.map(d=>`<th ${th}>${d.k}</th>`).join('')}<th ${th}>D</th><th ${th}>Y</th><th ${th}>Top. net</th><th ${th}>Ağr. net</th><th ${th}>LGS puanı</th></tr>${L.map((x,i)=>`<tr style="background:${i%2?'#f2f3f7':'#fff'}">${td(i+1)}${td(esc(x.o.ad),'text-align:left;font-weight:700')}${td(esc(x.o.no))}${td(esc(x.o.sube))}${td(esc(kitAd(x.o.kit)))}${D.map(d=>td(fmt(x.p[d.id].net))).join('')}${td(x.p.top.d)}${td(x.p.top.y)}${td(fmt(x.p.top.net),'font-weight:700')}${td(fmt(x.p.agr))}${td(fmt(x.p.lgs),'font-weight:700;color:#c25e00')}</tr>`).join('')}</table>`;
-  h+=`<div style="font-size:9px;color:#5b6382;margin-top:6px">Net = Doğru − Yanlış ÷ 3. Ağırlıklı net: Türkçe, Matematik ve Fen ×4; İnkılap, Din Kültürü ve İngilizce ×1. Cevap anahtarı girilmemiş sorular değerlendirmeye alınmamıştır. LGS puanı, 2024 LGS sonuçlarındaki net başına puan değerleriyle hesaplanmış tahmini puandır; resmî puan sınav yılının Türkiye ortalamasına göre değişir.</div></div></div>`;
+  h+=`<div style="font-size:9px;color:#5b6382;margin-top:6px">Net = Doğru − Yanlış ÷ 3. Ağırlıklı net: Türkçe, Matematik ve Fen ×4; İnkılap, Din Kültürü ve İngilizce ×1. Cevap anahtarı girilmemiş sorular değerlendirmeye alınmamıştır.${D.some(d=>ayar.keys.A[d.id].includes('X')||ayar.keys.B[d.id].includes('X'))?(ayar.iptal==='dis'?' İptal edilen sorular (İ) değerlendirme dışı bırakılmıştır.':' İptal edilen sorular (İ) tüm öğrencilere doğru sayılmıştır.'):''} LGS puanı, 2024 LGS sonuçlarındaki net başına puan değerleriyle hesaplanmış tahmini puandır; resmî puan sınav yılının Türkiye ortalamasına göre değişir.</div></div></div>`;
   // soru analizi
   h+=`<div class="pb" style="padding:0 0 20px;font-family:'Red Hat Text';color:#141c3a;background:#fff">${head('Soru Analizi')}<div style="padding:0 24px">`;
   for(const kb of ayar.tek?['A']:['A','B']){const S=L.filter(x=>kk(x.o.kit)===kb);if(!S.length)continue;h+=`<div style="font:700 13px 'Red Hat Display';margin-top:14px">${ayar.tek?'Tek kitapçık':kb+' kitapçığı'} (${S.length} öğrenci) — soru başına doğru cevap oranı</div>`;
-    for(const d of D){const key=ayar.keys[kb][d.id];if(!key.some(k=>O.includes(k)))continue;h+=bar(d.ad.toUpperCase())+`<table ${T}><tr>${key.map((_,i)=>`<th ${th}>${i+1}</th>`).join('')}</tr><tr>${key.map(k=>td(O.includes(k)?k:'?','font-weight:700')).join('')}</tr><tr>${key.map((k,i)=>{if(!O.includes(k))return td('-');const r=S.filter(x=>x.o.cev[d.id][i]===k).length/S.length*100;return td('%'+Math.round(r),`font-weight:700;background:${r<40?'#fbe3e3':r<70?'#fff4cc':'#e3f4e6'}`)}).join('')}</tr></table>`}}
+    for(const d of D){const key=ayar.keys[kb][d.id];if(!key.some(k=>O.includes(k)))continue;h+=bar(d.ad.toUpperCase())+`<table ${T}><tr>${key.map((_,i)=>`<th ${th}>${i+1}</th>`).join('')}</tr><tr>${key.map(k=>td(k==='X'?'İ':O.includes(k)?k:'?','font-weight:700')).join('')}</tr><tr>${key.map((k,i)=>{if(k==='X')return td('İptal','color:#5b6382');if(!O.includes(k))return td('-');const r=S.filter(x=>x.o.cev[d.id][i]===k).length/S.length*100;return td('%'+Math.round(r),`font-weight:700;background:${r<40?'#fbe3e3':r<70?'#fff4cc':'#e3f4e6'}`)}).join('')}</tr></table>`}}
   h+=`<div style="font-size:9px;color:#5b6382;margin-top:6px">Kırmızı: %40'ın altı (konu tekrarı önerilir) • Sarı: %40–70 • Yeşil: %70 ve üzeri.</div></div></div>`;
   if($('karne').checked)L.forEach((x,i)=>{const key=ayar.keys[kk(x.o.kit)];h+=`<div class="pb" style="padding:0 0 20px;font-family:'Red Hat Text';color:#141c3a;background:#fff">${head('Öğrenci Sonuç Karnesi')}<div style="padding:0 24px">`;
     h+=`<table ${T} style="margin-top:16px"><tr>${td('<b>Adı soyadı</b>','text-align:left;background:#f2f3f7')}${td(esc(x.o.ad),'text-align:left;font-weight:700')}${td('<b>No</b>','background:#f2f3f7')}${td(esc(x.o.no)||'—')}${td('<b>Şube</b>','background:#f2f3f7')}${td(esc(x.o.sube)||'—')}${td('<b>Kitapçık</b>','background:#f2f3f7')}${td(esc(kitAd(x.o.kit)))}${td('<b>Sıra</b>','background:#f2f3f7')}${td(`${i+1} / ${L.length}`)}</tr></table><div style="display:flex;gap:10px;margin-top:12px">${[['Tahmini LGS puanı',fmt(x.p.lgs),'#F07D00'],['Toplam net',fmt(x.p.top.net),'#1B2A5C'],['Ağırlıklı net',fmt(x.p.agr),'#1B2A5C'],['Sınıf ort. LGS puanı',fmt(ort(L,z=>z.p.lgs)),'#1B2A5C']].map(a=>`<div style="flex:1;background:${a[2]};color:#fff;border-radius:8px;padding:8px 12px"><div style="font-size:10px">${a[0]}</div><div style="font:900 22px 'Red Hat Display'">${a[1]}</div></div>`).join('')}</div>`;
     h+=bar('DERS BAZINDA SONUÇLAR')+`<table ${T}><tr><th ${th}>Ders</th><th ${th}>Doğru</th><th ${th}>Yanlış</th><th ${th}>Boş</th><th ${th}>Net</th><th ${th}>Sınıf ort. net</th><th ${th}>Katsayı</th><th ${th}>Ağırlıklı net</th></tr>${D.map(d=>{const p=x.p[d.id];return `<tr>${td(d.ad,'text-align:left;font-weight:700')}${td(p.d)}${td(p.y)}${td(p.b)}${td(fmt(p.net),'font-weight:700')}${td(fmt(ort(L,z=>z.p[d.id].net)))}${td(d.w)}${td(fmt(p.net*d.w))}</tr>`}).join('')}<tr style="background:#1B2A5C;color:#fff;font-weight:700">${td('TOPLAM','text-align:left;color:#fff')}${td(x.p.top.d,'color:#fff')}${td(x.p.top.y,'color:#fff')}${td(x.p.top.b,'color:#fff')}${td(fmt(x.p.top.net),'color:#fff')}${td(fmt(ort(L,z=>z.p.top.net)),'color:#fff')}${td('','color:#fff')}${td(fmt(x.p.agr),'color:#fff')}</tr></table>`;
-    h+=bar('SORU SORU CEVAPLAR')+D.filter(d=>key[d.id].some(k=>O.includes(k))).map(d=>`<table ${T} style="margin-top:6px"><tr><th ${th} style="width:90px">${d.ad}</th>${key[d.id].map((_,q)=>`<th ${th}>${q+1}</th>`).join('')}</tr><tr>${td('Anahtar','text-align:left')}${key[d.id].map(k=>td(O.includes(k)?k:'?')).join('')}</tr><tr>${td('Öğrenci','text-align:left')}${x.o.cev[d.id].map((c,q)=>{const k=key[d.id][q];const bg=!O.includes(k)?'#fff':!c?'#f2f3f7':c===k?'#e3f4e6':'#fbe3e3';return td(c==='*'?'Ç':c||'·',`font-weight:700;background:${bg}`)}).join('')}</tr></table>`).join('');
+    h+=bar('SORU SORU CEVAPLAR')+D.filter(d=>key[d.id].some(k=>O.includes(k))).map(d=>`<table ${T} style="margin-top:6px"><tr><th ${th} style="width:90px">${d.ad}</th>${key[d.id].map((_,q)=>`<th ${th}>${q+1}</th>`).join('')}</tr><tr>${td('Anahtar','text-align:left')}${key[d.id].map(k=>td(k==='X'?'İ':O.includes(k)?k:'?')).join('')}</tr><tr>${td('Öğrenci','text-align:left')}${x.o.cev[d.id].map((c,q)=>{const k=key[d.id][q];const bg=!O.includes(k)?'#fff':!c?'#f2f3f7':c===k?'#e3f4e6':'#fbe3e3';return td(c==='*'?'Ç':c||'·',`font-weight:700;background:${bg}`)}).join('')}</tr></table>`).join('');
     const zayif=D.map(d=>({d,r:x.p[d.id].say?x.p[d.id].net/x.p[d.id].say:1})).sort((a,b)=>a.r-b.r).slice(0,2).map(z=>z.d.ad).join(' ve ');
     h+=bar('DEĞERLENDİRME')+`<div style="font-size:11px;padding:8px 2px;line-height:1.6">Öğrenci ${L.length} öğrenci arasında ${i+1}. sırada yer almıştır. Toplam ${x.p.top.d} doğru, ${x.p.top.y} yanlış ve ${x.p.top.b} boş ile ${fmt(x.p.top.net)} net, ${fmt(x.p.agr)} ağırlıklı net yapmış; tahmini LGS puanı <b>${fmt(x.p.lgs)}</b> olmuştur. Başarı oranına göre öncelikli çalışılması önerilen dersler: <b>${zayif}</b>.</div>`;
     h+=`<div style="display:flex;gap:12px;margin-top:22px">${['Sınıf Öğretmeni','Rehber Öğretmen','Okul Müdürü'].map(t=>`<div style="flex:1;border:1px solid #dfe3ef;height:64px;padding:6px;text-align:center;font-size:10px"><b>${t}</b><div style="margin-top:30px;color:#5b6382">Ad Soyad / İmza</div></div>`).join('')}</div></div></div>`});
@@ -369,15 +375,15 @@ $('csv').addEventListener('click',async()=>{const m=$('pdfMsg');if(!ogr.length){
   sirali().forEach((x,i)=>rows.push([i+1,x.o.ad,x.o.no,x.o.sube,kitAd(x.o.kit),...D.flatMap(d=>[x.p[d.id].d,x.p[d.id].y,fmt(x.p[d.id].net)]),fmt(x.p.top.net),fmt(x.p.agr),fmt(x.p.lgs)]));
   indir(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),'LGS Deneme Sonuclari.csv');m.textContent='CSV indirildi.'});
 $('yedekAl').addEventListener('click',()=>indir(new Blob([JSON.stringify({ayar,ogr})],{type:'application/json'}),'LGS Deneme Yedek.json'));
-$('yedekYukle').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);ayar={ad:j.ayar?.ad||'',tarih:j.ayar?.tarih||'',tek:!!j.ayar?.tek,keys:{A:fix(j.ayar?.keys?.A),B:fix(j.ayar?.keys?.B)}};ogr=(j.ogr||[]).map(o=>({...o,cev:fix(o.cev)}));lsSave();apply();$('pdfMsg').textContent='Yedek yüklendi.'}).catch(()=>{$('pdfMsg').textContent='Yedek dosyası okunamadı.'})});
+$('yedekYukle').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);ayar={ad:j.ayar?.ad||'',tarih:j.ayar?.tarih||'',tek:!!j.ayar?.tek,iptal:j.ayar?.iptal||'dogru',keys:{A:fix(j.ayar?.keys?.A),B:fix(j.ayar?.keys?.B)}};ogr=(j.ogr||[]).map(o=>({...o,cev:fix(o.cev)}));lsSave();apply();$('pdfMsg').textContent='Yedek yüklendi.'}).catch(()=>{$('pdfMsg').textContent='Yedek dosyası okunamadı.'})});
 
 // ---------- başlat ----------
 drawKey();yeni();
 {let j=null;try{j=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
-  if(j){ayar={ad:j.ayar?.ad||'',tarih:j.ayar?.tarih||'',tek:!!j.ayar?.tek,keys:{A:fix(j.ayar?.keys?.A),B:fix(j.ayar?.keys?.B)}};ogr=(j.ogr||[]).map(o=>({...o,cev:fix(o.cev)}))}
+  if(j){ayar={ad:j.ayar?.ad||'',tarih:j.ayar?.tarih||'',tek:!!j.ayar?.tek,iptal:j.ayar?.iptal||'dogru',keys:{A:fix(j.ayar?.keys?.A),B:fix(j.ayar?.keys?.B)}};ogr=(j.ogr||[]).map(o=>({...o,cev:fix(o.cev)}))}
   else{ayar.ad='LGS Deneme Sınavı'}
   apply();durum('Hazır')}
-function apply(){$('sAd').value=ayar.ad;$('sTarih').value=ayar.tarih;drawKey();drawSt();if(!$('sonuc').hidden)drawSonuc()}
+function apply(){$('iptSec').value=ayar.iptal||'dogru';$('sAd').value=ayar.ad;$('sTarih').value=ayar.tarih;drawKey();drawSt();if(!$('sonuc').hidden)drawSonuc()}
 }
 </script>
 </body>
