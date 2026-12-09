@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LGS Deneme Değerlendirme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kurumsal, sakin, okul idaresinin güvenilir aracı
+   IDEA: optik okuyucu masası — form, anahtar ve sonuç listesi yan yana
+   PICTURE: optik formun kendisi; dolu yuvarlaklar canlı ızgara olarak
+   COLOUR and TYPE: MBA lacivert + turuncu, beyaz zemin; Red Hat Display + Text
+   LAYOUT: üstte marka bandı ve 3 adım; her adım tek, sakin bir panel */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7fb,#0d1430);--card:light-dark(#fff,#16204a);--ink:light-dark(#141c3a,#eef1fb);--mut:light-dark(#5b6382,#a9b1d0);--line:light-dark(#dfe3ef,#2a366a);--navy:#1B2A5C;--or:#F07D00;--orl:light-dark(#fdebd6,#3a2a12);--ok:light-dark(#1e8e3e,#5fd07d);--okl:light-dark(#e3f4e6,#173a24);--no:light-dark(#c62828,#ff7a7a);--nol:light-dark(#fbe3e3,#4a1c22);--wa:light-dark(#fff4cc,#4a3d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select{font:inherit;font-size:16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;border-bottom:5px solid var(--or)}
+.top .in{max-width:1240px;margin:auto;padding:18px max(4vw,16px);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logo{font:900 40px/1 "Red Hat Display";color:var(--or);letter-spacing:-1px}
+.top h1{font-size:clamp(20px,3vw,28px)}
+.top p{margin:2px 0 0;color:#c9d0ec;font-size:14px}
+.st{margin-left:auto;font-size:13px;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:99px}
+nav.steps{max-width:1240px;margin:18px auto 0;padding:0 max(4vw,16px);display:flex;gap:8px;flex-wrap:wrap}
+nav.steps button{flex:1 1 180px;min-height:48px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 14px;text-align:left;cursor:pointer;font-weight:700}
+nav.steps button span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);margin-right:8px;font-size:14px}
+nav.steps button[aria-current=true]{border-color:var(--or);box-shadow:inset 0 -3px 0 var(--or)}
+nav.steps button[aria-current=true] span{background:var(--or);color:#fff}
+main{max-width:1240px;margin:auto;padding:16px max(4vw,16px) 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,28px)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+label.f{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mut);flex:1 1 160px}
+label.f input,label.f select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);font-weight:500}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.btn{min-height:44px;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--navy);color:#fff}
+.btn.or{background:var(--or)}.btn.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 18px;border:0;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.msg{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--orl);font-size:14px}
+.msg:empty{display:none}
+</style>
+<header class="top"><div class="in">
+  <div class="logo">MBA</div>
+  <div><h1>LGS Deneme Değerlendirme</h1><p>MBA Okulları • Serik Kampüsü • 8. sınıf</p></div>
+  <div class="st" id="durum">Hazır</div>
+</div></header>
+<nav class="steps" aria-label="Adımlar">
+  <button data-go="anahtar" aria-current="true"><span>1</span>Cevap anahtarı</button>
+  <button data-go="ogrenci"><span>2</span>Öğrenci ve optik form</button>
+  <button data-go="sonuc"><span>3</span>Sonuçlar ve PDF</button>
+</nav>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px;margin-top:16px}
+.ders{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.ders h3{background:var(--or);color:#fff;font-size:14px;padding:8px 10px;display:flex;justify-content:space-between}
+.ders h3 small{font:500 12px "Red Hat Text"}
+.q{display:flex;align-items:center;gap:4px;padding:2px 8px}
+.q:nth-child(odd){background:var(--orl)}
+.q b{width:22px;text-align:right;font-size:13px;margin-right:4px}
+.q.unk{background:var(--wa)}
+.bb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--or);background:transparent;color:var(--or);font:700 12px "Red Hat Text";cursor:pointer;padding:0}
+.bb.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.bb.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.bb.no{background:var(--no);border-color:var(--no);color:#fff}
+.bb.key{box-shadow:0 0 0 2px var(--ok) inset}
+.q i{font-style:normal;font-size:11px;color:var(--no);font-weight:700;margin-left:2px}
+.qk{padding:8px;border-top:1px solid var(--line)}
+.qk input{width:100%;min-height:36px;border:1px dashed var(--line);border-radius:8px;padding:4px 8px;background:var(--bg);color:var(--ink);text-transform:uppercase;font-size:14px;letter-spacing:1px}
+</style>
+<main>
+<section id="anahtar" class="panel">
+  <h2>1. Cevap anahtarı</h2>
+  <p class="hint">Yuvarlağa dokunarak doğru şıkkı seçin ya da her dersin altındaki kutuya cevapları art arda yazın (örn. BDABC…). Bilinmeyen soru için “-” yazın; o soru değerlendirmeye alınmaz.</p>
+  <div class="row" style="margin-top:14px">
+    <label class="f" style="flex:2 1 260px">Sınav adı<input id="sAd" placeholder="LGS Deneme Sınavı 1"></label>
+    <label class="f">Sınav tarihi<input id="sTarih" type="date"></label>
+    <div><div class="hint" style="margin:0 0 4px;font-weight:700;font-size:13px">Kitapçık</div>
+      <div class="seg" id="kitSeg"><button data-k="A" aria-pressed="true">A kitapçığı</button><button data-k="B" aria-pressed="false">B kitapçığı</button></div></div>
+  </div>
+  <div class="grid" id="keyGrid"></div>
+  <div class="row" style="margin-top:16px"><button class="btn or" data-go="ogrenci">Öğrenci girişine geç →</button><span class="hint" id="keyInfo"></span></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;margin-top:14px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.drop{border:2px dashed var(--line);border-radius:14px;min-height:240px;display:grid;place-items:center;text-align:center;padding:16px;cursor:pointer;background:var(--bg);position:relative}
+.drop img{max-width:100%;max-height:520px;border-radius:8px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:r 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+.live{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14px}
+.chip b{font-size:18px;display:block;font-family:"Red Hat Display"}
+</style>
+<section id="ogrenci" class="panel" hidden>
+  <h2 id="ogBaslik">2. Öğrenci ve optik form</h2>
+  <div class="row" style="margin-top:14px">
+    <label class="f" style="flex:2 1 240px">Adı soyadı<input id="oAd" autocomplete="off"></label>
+    <label class="f">Öğrenci no<input id="oNo" inputmode="numeric" autocomplete="off"></label>
+    <label class="f">Şube<input id="oSube" placeholder="8-A" autocomplete="off"></label>
+    <label class="f">Kitapçık<select id="oKit"><option>A</option><option>B</option></select></label>
+  </div>
+  <div class="two">
+    <div>
+      <label class="drop" id="drop"><span id="dropTxt"><b>Optik formun fotoğrafını yükleyin</b><br><span class="hint">Dokunun ya da sürükleyip bırakın. Telefonda kamera açılır. Formun tamamı düz ve net görünmeli.</span></span><input type="file" id="foto" accept="image/*"></label>
+      <div id="ayar" hidden>
+        <p class="hint" style="margin:0 0 8px"><b>Köşeleri eşleştirin:</b> 1 ve 2'yi üstteki MBA bandının <b>alt</b> köşelerine, 3 ve 4'ü alttaki MBA bandının <b>üst</b> köşelerine sürükleyin. Turuncu halkalar formdaki yuvarlakların üstüne oturunca <b>Oku</b>'ya basın.</p>
+        <canvas id="cv" style="width:100%;touch-action:none;border-radius:10px;display:block" aria-label="Optik form fotoğrafı ve köşe tutamaçları"></canvas>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn or" id="oku" disabled>Oku</button><button class="btn gh" id="yeniFoto">Başka fotoğraf</button><button class="btn gh" id="temizle">Formu temizle</button></div>
+      <div class="msg" id="okuMsg"></div>
+    </div>
+    <div>
+      <p class="hint" style="margin-top:0">Okunan cevaplar aşağıda. Yanlış okunan bir işareti yuvarlağa dokunarak düzeltebilirsiniz. Sarı satırlar okunamadı; formdan kontrol edin. Yeşil doğru, kırmızı yanlış.</p>
+      <div class="live" id="canli"></div>
+      <div class="grid" id="stGrid"></div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="kaydet">Kaydet ve sıradaki öğrenci</button><span class="hint" id="kayitMsg"></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--mut);background:var(--bg)}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td.big{font-weight:700}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.mini{min-height:36px;padding:4px 10px;font-size:13px}
+.sumrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.sum{border-radius:12px;padding:12px 14px;background:var(--navy);color:#fff}
+.sum:nth-child(2){background:var(--or)}
+.sum span{font-size:13px;opacity:.85}.sum b{display:block;font:900 clamp(24px,3vw,32px) "Red Hat Display"}
+</style>
+<section id="sonuc" class="panel" hidden>
+  <div class="row" style="justify-content:space-between"><h2>3. Sonuçlar</h2>
+    <div class="row"><label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="karne" checked style="width:20px;height:20px"> Her öğrenciye ayrı karne sayfası</label>
+    <button class="btn gh" id="yedekAl">Yedek al</button><label class="btn gh" style="display:inline-flex;align-items:center;cursor:pointer">Yedek yükle<input type="file" id="yedekYukle" accept=".json" hidden></label><button class="btn gh" id="csv">Excel (CSV)</button><button class="btn or" id="pdf">PDF toplu sonuç</button></div></div>
+  <div class="msg" id="pdfMsg"></div>
+  <div class="sumrow" id="ozet"></div>
+  <div class="scroll"><table id="tablo"></table></div>
+</section>
+</main>
+
+<div id="rapor" style="position:fixed;left:-12000px;top:0;width:794px"></div>
+
+<script>
+{
+const D=[{id:'tr',ad:'Türkçe',k:'TÜRKÇE',n:20,w:4},{id:'ink',ad:'T.C. İnkılap Tarihi',k:'İNKILAP',n:10,w:1},{id:'din',ad:'Din Kültürü',k:'DİN',n:10,w:1},{id:'ing',ad:'İngilizce',k:'İNGİLİZCE',n:10,w:1},{id:'mat',ad:'Matematik',k:'MATEMATİK',n:20,w:4},{id:'fen',ad:'Fen Bilimleri',k:'FEN',n:20,w:4}];
+const O=['A','B','C','D'];
+const blank=()=>Object.fromEntries(D.map(d=>[d.id,Array(d.n).fill('')]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+let ayar={ad:'',tarih:'',keys:{A:blank(),B:blank()}};
+let ogr=[];let kit='A';let cur=null;
+
+// ---------- kayıt ----------
+const LSK='mba-lgs-deneme-v1';
+function lsSave(){try{localStorage.setItem(LSK,JSON.stringify({ayar,ogr}))}catch(e){}}
+let tA=null;
+function saveAyar(){clearTimeout(tA);tA=setTimeout(()=>{lsSave();durum('Kaydedildi')},500)}
+async function saveOgr(o){lsSave();durum('Kaydedildi')}
+async function delOgr(o){lsSave()}
+function durum(t){$('durum').textContent=t+' • bu tarayıcıda'}
+function indir(blob,ad){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ad;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function fix(a){const k=blank();for(const d of D){const s=(a&&a[d.id])||[];for(let i=0;i<d.n;i++)k[d.id][i]=typeof s[i]==='string'?s[i]:''}return k}
+
+// ---------- puanlama ----------
+function puan(o){const key=ayar.keys[o.kit]||ayar.keys.A;const r={top:{d:0,y:0,b:0,net:0},agr:0};
+  for(const d of D){let dg=0,y=0,b=0;for(let i=0;i<d.n;i++){const k=key[d.id][i];if(!O.includes(k))continue;const c=o.cev[d.id][i];if(!c||c==='?')b++;else if(c===k)dg++;else y++}
+    const net=dg-y/3;r[d.id]={d:dg,y,b,net,say:dg+y+b};r.top.d+=dg;r.top.y+=y;r.top.b+=b;r.top.net+=net;r.agr+=net*d.w}
+  return r}
+
+// ---------- ızgara ----------
+function grid(el,cev,mode){
+  const key=mode==='st'?ayar.keys[$('oKit').value]:null;
+  el.innerHTML=D.map(d=>`<div class="ders"><h3>${d.ad}<small>${d.n} soru</small></h3>${cev[d.id].map((v,i)=>{
+    const k=key?key[d.id][i]:'';const unk=v==='?';
+    return `<div class="q${unk?' unk':''}"><b>${i+1}</b>${O.map(o=>{let c='bb';if(v===o){c+=mode==='st'&&O.includes(k)?(o===k?' ok':' no'):' on'}else if(mode==='st'&&o===k&&v)c+=' key';
+      return `<button class="${c}" data-s="${d.id}" data-q="${i}" data-o="${o}" aria-label="${d.ad} ${i+1} ${o}" aria-pressed="${v===o}">${o}</button>`}).join('')}${v==='*'?'<i>ÇİFT</i>':''}</div>`}).join('')}
+    ${mode==='key'?`<div class="qk"><input data-hz="${d.id}" maxlength="${d.n}" aria-label="${d.ad} hızlı giriş" value="${esc(cev[d.id].map(x=>O.includes(x)?x:'-').join('').replace(/-+$/,''))}"></div>`:''}</div>`).join('')}
+function keyInfo(){const k=ayar.keys[kit];let t=0,f=0;for(const d of D){t+=d.n;f+=k[d.id].filter(x=>O.includes(x)).length}
+  $('keyInfo').textContent=`${kit} kitapçığı: ${f}/${t} sorunun cevabı girildi.`}
+function drawKey(){grid($('keyGrid'),ayar.keys[kit],'key');keyInfo()}
+$('keyGrid').addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)return;const a=ayar.keys[kit][b.dataset.s];const i=+b.dataset.q;a[i]=a[i]===b.dataset.o?'':b.dataset.o;drawKey();saveAyar()});
+$('keyGrid').addEventListener('change',e=>{const s=e.target.dataset.hz;if(!s)return;const v=e.target.value.toUpperCase().replace(/[^ABCD\-?]/g,'');const a=ayar.keys[kit][s];for(let i=0;i<a.length;i++)a[i]=O.includes(v[i])?v[i]:'';drawKey();saveAyar()});
+$('kitSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kit=b.dataset.k;for(const x of $('kitSeg').children)x.setAttribute('aria-pressed',x===b);drawKey()});
+$('sAd').addEventListener('input',e=>{ayar.ad=e.target.value;saveAyar()});
+$('sTarih').addEventListener('input',e=>{ayar.tarih=e.target.value;saveAyar()});
+
+// ---------- adımlar ----------
+function go(id){for(const s of ['anahtar','ogrenci','sonuc'])$(s).hidden=s!==id;for(const b of document.querySelectorAll('nav.steps button'))b.setAttribute('aria-current',b.dataset.go===id);if(id==='ogrenci')drawSt();if(id==='sonuc')drawSonuc();window.scrollTo({top:0})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+// ---------- öğrenci ----------
+function yeni(){cur={id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ad:'',no:'',sube:'',kit:'A',cev:blank()};G=null;$('drop').hidden=false;$('ayar').hidden=true;
+  $('oAd').value='';$('oNo').value='';$('oSube').value=$('oSube').dataset.last||'';$('oKit').value='A';$('foto').value='';
+  $('dropTxt').innerHTML='<b>Optik formun fotoğrafını yükleyin</b><br><span class="hint">Dokunun ya da sürükleyip bırakın. Telefonda kamera açılır. Formun tamamı düz ve net görünmeli.</span>';
+  $('oku').disabled=true;$('okuMsg').textContent='';$('ogBaslik').textContent='2. Öğrenci ve optik form';drawSt()}
+function drawSt(){if(!cur)yeni();grid($('stGrid'),cur.cev,'st');const p=puan({...cur,kit:$('oKit').value});
+  $('canli').innerHTML=D.map(d=>`<div class="chip">${d.ad}<b>${fmt(p[d.id].net)}</b></div>`).join('')+`<div class="chip" style="border-color:var(--or)">Ağırlıklı net<b>${fmt(p.agr)}</b></div>`}
+$('stGrid').addEventListener('click',e=>{const b=e.target.closest('.bb');if(!b)return;const a=cur.cev[b.dataset.s];const i=+b.dataset.q;a[i]=a[i]===b.dataset.o?'':b.dataset.o;drawSt()});
+$('oKit').addEventListener('change',drawSt);
+// ---------- optik okuma (tarayıcıda) ----------
+const PW=595.28,PH=841.89,PM=28,PT=PH-PM,PY0=PT-82;
+const REF=[[PM,PT-70],[PW-PM,PT-70],[PW-PM,102],[PM,102]];
+const BUB=(()=>{const L=[];const add=(g,o,x,y)=>L.push({g,o,x,y});
+  for(let d=0;d<6;d++)for(let k=0;k<10;k++)add('no'+d,String(k),247.5+13*d,PY0-45-11.4*k);
+  'ABCDEFGHİ'.split('').forEach((c,i)=>add('sube',c,347,PY0-45-11.4*i));
+  add('kit','A',390,PY0-45);add('kit','B',414,PY0-45);
+  const gap=(PW-2*PM-6*84)/5;
+  D.forEach((d,si)=>{const x=PM+si*(84+gap);for(let q=0;q<d.n;q++)O.forEach((c,o)=>add(d.id+':'+q,c,x+26+o*14.5,499.89-18*q))});
+  return L})();
+function homog(src,dst){const A=[],b=[];for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+  for(let i=0;i<8;i++){let p=i;for(let r=i+1;r<8;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];
+    for(let r=i+1;r<8;r++){const f=A[r][i]/A[i][i];for(let c=i;c<8;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}
+  const h=Array(8);for(let i=7;i>=0;i--){let t=b[i];for(let c=i+1;c<8;c++)t-=A[i][c]*h[c];h[i]=t/A[i][i]}return[...h,1]}
+const proj=(h,x,y)=>{const w=h[6]*x+h[7]*y+1;return[(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w]};
+const rad=h=>{const a=proj(h,300,400),c=proj(h,310,400);return 5.2*Math.hypot(c[0]-a[0],c[1]-a[1])/10};
+let IMG=null,G=null,gw=0,gh=0,hp=null,drag=-1,off=[0,0],raf=0;const pad=.12;const cv=$('cv');
+const px=(x,y)=>{x=Math.round(x);y=Math.round(y);return x<0||y<0||x>=gw||y>=gh?NaN:G[y*gw+x]};
+function circ(u,v,rr,n){let t=0,c=0;for(let i=0;i<n;i++){const a=i/n*6.2832;const p=px(u+rr*Math.cos(a),v+rr*Math.sin(a));if(p===p){t+=p;c++}}return c<n*.8?NaN:t/c}
+function fill(u,v,r){let t=0,c=0;const st=Math.max(1,r/6);for(let dy=-.6*r;dy<=.6*r;dy+=st)for(let dx=-.6*r;dx<=.6*r;dx+=st){if(dx*dx+dy*dy>.36*r*r)continue;const p=px(u+dx,v+dy);if(p!==p)return NaN;t+=p;c++}
+  const bg=[];for(const k of[1.3,1.6,1.9])for(let i=0;i<20;i++){const a=i/20*6.2832;const p=px(u+k*r*Math.cos(a),v+k*r*Math.sin(a));if(p===p)bg.push(p)}
+  if(bg.length<30)return NaN;bg.sort((a,b)=>a-b);return 1-(t/c)/bg[Math.floor(bg.length*.85)]}
+function pick(sc){if(sc.some(x=>x.s!==x.s))return'?';sc.sort((a,b)=>b.s-a.s);if(sc[0].s<.3)return'';if(sc[1].s>=.3&&sc[1].s>.6*sc[0].s)return'*';return sc[0].o}
+function okuForm(){const h=homog(REF,hp);const r=rad(h);const gr={};for(const b of BUB)(gr[b.g]=gr[b.g]||[]).push(b);const out={};const S=Math.round(r*1.2);
+  for(const[g,L]of Object.entries(gr)){const P=L.map(b=>proj(h,b.x,b.y));let best=-1e9,bx=0,by=0;
+    for(let dx=-S;dx<=S;dx++)for(let dy=-S;dy<=S;dy++){let f=0;for(const[u,v]of P){const q=circ(u+dx,v+dy,r*1.45,24)-circ(u+dx,v+dy,r,24);if(q===q)f+=q}if(f>best){best=f;bx=dx;by=dy}}
+    out[g]=pick(L.map((b,i)=>({o:b.o,s:fill(P[i][0]+bx,P[i][1]+by,r)})))}
+  return out}
+function hpLoad(){try{return JSON.parse(localStorage.getItem('mba-kose')||'null')}catch(e){return null}}
+function hpSave(){try{localStorage.setItem('mba-kose',JSON.stringify(hp.map(([x,y])=>[x/gw,y/gh])))}catch(e){}}
+function draw(){raf=0;const x=cv.getContext('2d');const ox=gw*pad,oy=gh*pad;x.fillStyle='#2b2f3a';x.fillRect(0,0,cv.width,cv.height);x.drawImage(IMG,ox,oy);
+  const h=homog(REF,hp);const r=rad(h);x.lineWidth=Math.max(1,gw/800);x.strokeStyle='rgba(240,125,0,.95)';
+  for(const b of BUB){const[u,v]=proj(h,b.x,b.y);x.beginPath();x.arc(u+ox,v+oy,r,0,6.2832);x.stroke()}
+  x.lineWidth=Math.max(2,gw/500);x.strokeStyle='rgba(27,42,92,.9)';x.beginPath();hp.forEach(([u,v],i)=>i?x.lineTo(u+ox,v+oy):x.moveTo(u+ox,v+oy));x.closePath();x.stroke();
+  const R=gw/40;hp.forEach(([u,v],i)=>{x.lineWidth=Math.max(2,gw/400);x.strokeStyle='#F07D00';x.beginPath();x.arc(u+ox,v+oy,R,0,6.2832);x.stroke();x.fillStyle='#F07D00';x.beginPath();x.arc(u+ox,v+oy,Math.max(2,gw/400),0,6.2832);x.fill();
+    x.fillStyle='#1B2A5C';x.beginPath();x.arc(u+ox+R*1.4,v+oy-R*1.4,R*.75,0,6.2832);x.fill();x.fillStyle='#fff';x.font=`bold ${R}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,u+ox+R*1.4,v+oy-R*1.4)})}
+const redraw=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+const toImg=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width*cv.width-gw*pad,(e.clientY-b.top)/b.height*cv.height-gh*pad]};
+cv.addEventListener('pointerdown',e=>{if(!G)return;const p=toImg(e);let m=1e9;hp.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<m){m=d;drag=i}});if(m>gw/8){drag=-1;return}off=[hp[drag][0]-p[0],hp[drag][1]-p[1]];cv.setPointerCapture(e.pointerId);e.preventDefault()});
+cv.addEventListener('pointermove',e=>{if(drag<0)return;const p=toImg(e);hp[drag]=[p[0]+off[0],p[1]+off[1]];redraw()});
+const birak=()=>{if(drag>=0)hpSave();drag=-1};cv.addEventListener('pointerup',birak);cv.addEventListener('pointercancel',birak);
+function setFoto(f){if(!f||!f.type.startsWith('image/'))return;const u=URL.createObjectURL(f);const img=new Image();img.onload=()=>{const s=Math.min(1,1400/Math.max(img.width,img.height));gw=Math.round(img.width*s);gh=Math.round(img.height*s);
+  const c=document.createElement('canvas');c.width=gw;c.height=gh;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,gw,gh);IMG=c;const d=x.getImageData(0,0,gw,gh).data;G=new Float32Array(gw*gh);for(let i=0;i<gw*gh;i++)G[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];URL.revokeObjectURL(u);
+  hp=(hpLoad()||[[.08,.1],[.92,.1],[.92,.88],[.08,.88]]).map(([a,b])=>[a*gw,b*gh]);cv.width=Math.round(gw*(1+2*pad));cv.height=Math.round(gh*(1+2*pad));
+  $('drop').hidden=true;$('ayar').hidden=false;$('oku').disabled=false;$('okuMsg').textContent='Köşe tutamaçlarını yerleştirip Oku\'ya basın.';draw()};img.onerror=()=>{$('okuMsg').textContent='Fotoğraf açılamadı. JPG ya da PNG deneyin.'};img.src=u}
+$('foto').addEventListener('change',e=>setFoto(e.target.files[0]));
+$('drop').addEventListener('dragover',e=>e.preventDefault());
+$('drop').addEventListener('drop',e=>{e.preventDefault();setFoto(e.dataTransfer.files[0])});
+$('temizle').addEventListener('click',yeni);
+$('yeniFoto').addEventListener('click',()=>{$('foto').value='';$('foto').click()});
+$('oku').addEventListener('click',()=>{if(!G)return;const b=$('oku');b.disabled=true;b.innerHTML='<span class="spin"></span>Okunuyor…';
+  setTimeout(()=>{try{const r=okuForm();for(const d of D)for(let q=0;q<d.n;q++)cur.cev[d.id][q]=r[d.id+':'+q];
+      const no=[0,1,2,3,4,5].map(i=>r['no'+i]);if(no.every(c=>/^\d$/.test(c))&&!$('oNo').value)$('oNo').value=no.join('');
+      if(/^[A-Iİ]$/.test(r.sube)&&!$('oSube').value)$('oSube').value='8-'+r.sube;
+      if(r.kit==='A'||r.kit==='B')$('oKit').value=r.kit;
+      const say=k=>D.reduce((t,d)=>t+cur.cev[d.id].filter(x=>k(x)).length,0);const q=say(x=>x==='?'),dol=say(x=>O.includes(x));
+      $('okuMsg').textContent=(dol<3?'Çok az işaret bulundu; köşelerin doğru yerde olduğunu kontrol edin. ':'')+(q?`${q} soru fotoğrafta görünmediği için okunamadı (sarı satırlar). `:'')+(r.kit!=='A'&&r.kit!=='B'?'Kitapçık türü kodlanmamış; A kabul edildi. ':'')+`${dol} işaret okundu. Sonuçları formla hızlıca karşılaştırın.`;drawSt()}
+    catch(e){$('okuMsg').textContent='Form okunamadı: '+(e.message||'hata')}
+    b.textContent='Oku';b.disabled=false},30)});
+
+$('kaydet').addEventListener('click',async()=>{const ad=$('oAd').value.trim();if(!ad){$('kayitMsg').textContent='Önce öğrencinin adını yazın.';$('oAd').focus();return}
+  Object.assign(cur,{ad,no:$('oNo').value.trim(),sube:$('oSube').value.trim(),kit:$('oKit').value,t:Date.now()});
+  for(const d of D)cur.cev[d.id]=cur.cev[d.id].map(x=>x==='?'?'':x);
+  const i=ogr.findIndex(o=>o.id===cur.id);if(i>=0)ogr[i]=cur;else ogr.push(cur);$('oSube').dataset.last=cur.sube;
+  const k=structuredClone(cur);await saveOgr(k);$('kayitMsg').textContent=`${ad} kaydedildi (${ogr.length} öğrenci).`;yeni();$('oAd').focus()});
+
+// ---------- sonuçlar ----------
+function sirali(){return ogr.map(o=>({o,p:puan(o)})).sort((a,b)=>b.p.agr-a.p.agr||b.p.top.net-a.p.top.net||a.o.ad.localeCompare(b.o.ad,'tr'))}
+function ort(L,f){return L.length?L.reduce((t,x)=>t+f(x),0)/L.length:0}
+function drawSonuc(){const L=sirali();
+  $('ozet').innerHTML=L.length?`<div class="sum"><span>Öğrenci</span><b>${L.length}</b></div><div class="sum"><span>Ort. ağırlıklı net</span><b>${fmt(ort(L,x=>x.p.agr))}</b></div><div class="sum"><span>Ort. toplam net</span><b>${fmt(ort(L,x=>x.p.top.net))}</b></div><div class="sum"><span>En yüksek ağırlıklı net</span><b>${fmt(L[0].p.agr)}</b></div>`:'';
+  $('tablo').innerHTML=L.length?`<thead><tr><th>Sıra</th><th>Adı soyadı</th><th>No</th><th>Şube</th><th>Kit.</th>${D.map(d=>`<th>${d.k}</th>`).join('')}<th>Top. net</th><th>Ağr. net</th><th></th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${i+1}</td><td class="big" style="text-align:left">${esc(x.o.ad)}</td><td>${esc(x.o.no)}</td><td>${esc(x.o.sube)}</td><td>${esc(x.o.kit)}</td>${D.map(d=>`<td>${fmt(x.p[d.id].net)}</td>`).join('')}<td class="big">${fmt(x.p.top.net)}</td><td class="big">${fmt(x.p.agr)}</td><td><button class="btn gh mini" data-ed="${x.o.id}">Düzenle</button> <button class="btn gh mini" data-del="${x.o.id}">Sil</button></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Henüz öğrenci kaydı yok. 2. adımda öğrenci ekleyin.</td></tr></tbody>'}
+let silBekle=null;
+$('tablo').addEventListener('click',async e=>{const ed=e.target.dataset.ed,dl=e.target.dataset.del;
+  if(ed){cur=structuredClone(ogr.find(o=>o.id===ed));go('ogrenci');$('oAd').value=cur.ad;$('oNo').value=cur.no;$('oSube').value=cur.sube;$('oKit').value=cur.kit;$('ogBaslik').textContent='2. Öğrenci düzenleniyor: '+cur.ad;drawSt()}
+  if(dl){if(silBekle!==dl){silBekle=dl;e.target.textContent='Emin misiniz?';return}silBekle=null;const o=ogr.find(x=>x.id===dl);ogr=ogr.filter(x=>x.id!==dl);await delOgr(o);drawSonuc()}});
+
+// ---------- PDF ----------
+function rapor(){const L=sirali();const ad=ayar.ad||'LGS Deneme Sınavı';const tr=ayar.tarih?ayar.tarih.split('-').reverse().join('.'):'';
+  const head=t=>`<div style="background:#1B2A5C;color:#fff;padding:18px 24px;border-bottom:5px solid #F07D00;display:flex;align-items:center;gap:16px"><div style="font:900 34px 'Red Hat Display';color:#F07D00">MBA</div><div><div style="font:700 16px 'Red Hat Display'">MBA OKULLARI</div><div style="font-size:12px;color:#c9d0ec">Serik Kampüsü • Ortaokul</div></div><div style="margin-left:auto;text-align:right"><div style="font:700 15px 'Red Hat Display'">${esc(ad)}</div><div style="font-size:12px;color:#c9d0ec">${t}${tr?' • '+tr:''}</div></div></div>`;
+  const T='style="width:100%;border-collapse:collapse;font-size:10.5px"';const th='style="background:#FDEBD6;color:#1B2A5C;padding:5px 4px;border:1px solid #e8c9a3;text-align:center"';const td=(x,s='')=>`<td style="padding:4px;border:1px solid #dfe3ef;text-align:center;${s}">${x}</td>`;
+  const bar=t=>`<div style="background:#1B2A5C;color:#fff;font:700 12px 'Red Hat Display';padding:6px 10px;margin:16px 0 0">${t}</div>`;
+  let h=`<div style="padding:0 0 20px;font-family:'Red Hat Text';color:#141c3a;background:#fff">${head('Toplu Sonuç Raporu')}<div style="padding:0 24px">`;
+  h+=`<div style="display:flex;gap:10px;margin-top:16px">${[['Öğrenci',L.length],['Ort. ağırlıklı net',fmt(ort(L,x=>x.p.agr))],['Ort. toplam net',fmt(ort(L,x=>x.p.top.net))],['En yüksek ağr. net',L.length?fmt(L[0].p.agr):'-']].map((a,i)=>`<div style="flex:1;background:${i===1?'#F07D00':'#1B2A5C'};color:#fff;border-radius:8px;padding:8px 12px"><div style="font-size:10px">${a[0]}</div><div style="font:900 22px 'Red Hat Display'">${a[1]}</div></div>`).join('')}</div>`;
+  h+=bar('DERS ORTALAMALARI')+`<table ${T}><tr><th ${th}>Ders</th><th ${th}>Soru</th><th ${th}>Ort. doğru</th><th ${th}>Ort. yanlış</th><th ${th}>Ort. boş</th><th ${th}>Ort. net</th><th ${th}>Başarı %</th></tr>${D.map(d=>{const n=ort(L,x=>x.p[d.id].net);const say=ayar.keys.A[d.id].filter(x=>O.includes(x)).length;return `<tr>${td(d.ad,'text-align:left;font-weight:700')}${td(d.n)}${td(fmt(ort(L,x=>x.p[d.id].d)))}${td(fmt(ort(L,x=>x.p[d.id].y)))}${td(fmt(ort(L,x=>x.p[d.id].b)))}${td(fmt(n),'font-weight:700')}${td(say?'%'+fmt(n/say*100):'-')}</tr>`}).join('')}</table>`;
+  h+=bar('ÖĞRENCİ SIRALAMASI')+`<table ${T}><tr><th ${th}>Sıra</th><th ${th}>Adı soyadı</th><th ${th}>No</th><th ${th}>Şube</th><th ${th}>Kit.</th>${D.map(d=>`<th ${th}>${d.k}</th>`).join('')}<th ${th}>D</th><th ${th}>Y</th><th ${th}>Top. net</th><th ${th}>Ağr. net</th></tr>${L.map((x,i)=>`<tr style="background:${i%2?'#f2f3f7':'#fff'}">${td(i+1)}${td(esc(x.o.ad),'text-align:left;font-weight:700')}${td(esc(x.o.no))}${td(esc(x.o.sube))}${td(esc(x.o.kit))}${D.map(d=>td(fmt(x.p[d.id].net))).join('')}${td(x.p.top.d)}${td(x.p.top.y)}${td(fmt(x.p.top.net),'font-weight:700')}${td(fmt(x.p.agr),'font-weight:700;color:#c25e00')}</tr>`).join('')}</table>`;
+  h+=`<div style="font-size:9px;color:#5b6382;margin-top:6px">Net = Doğru − Yanlış ÷ 3. Ağırlıklı net: Türkçe, Matematik ve Fen ×4; İnkılap, Din Kültürü ve İngilizce ×1. Cevap anahtarı girilmemiş sorular değerlendirmeye alınmamıştır.</div></div></div>`;
+  // soru analizi
+  h+=`<div class="pb" style="padding:0 0 20px;font-family:'Red Hat Text';color:#141c3a;background:#fff">${head('Soru Analizi')}<div style="padding:0 24px">`;
+  for(const kk of ['A','B']){const S=L.filter(x=>x.o.kit===kk);if(!S.length)continue;h+=`<div style="font:700 13px 'Red Hat Display';margin-top:14px">${kk} kitapçığı (${S.length} öğrenci) — soru başına doğru cevap oranı</div>`;
+    for(const d of D){const key=ayar.keys[kk][d.id];if(!key.some(k=>O.includes(k)))continue;h+=bar(d.ad.toUpperCase())+`<table ${T}><tr>${key.map((_,i)=>`<th ${th}>${i+1}</th>`).join('')}</tr><tr>${key.map(k=>td(O.includes(k)?k:'?','font-weight:700')).join('')}</tr><tr>${key.map((k,i)=>{if(!O.includes(k))return td('-');const r=S.filter(x=>x.o.cev[d.id][i]===k).length/S.length*100;return td('%'+Math.round(r),`font-weight:700;background:${r<40?'#fbe3e3':r<70?'#fff4cc':'#e3f4e6'}`)}).join('')}</tr></table>`}}
+  h+=`<div style="font-size:9px;color:#5b6382;margin-top:6px">Kırmızı: %40'ın altı (konu tekrarı önerilir) • Sarı: %40–70 • Yeşil: %70 ve üzeri.</div></div></div>`;
+  if($('karne').checked)L.forEach((x,i)=>{const key=ayar.keys[x.o.kit];h+=`<div class="pb" style="padding:0 0 20px;font-family:'Red Hat Text';color:#141c3a;background:#fff">${head('Öğrenci Sonuç Karnesi')}<div style="padding:0 24px">`;
+    h+=`<table ${T} style="margin-top:16px"><tr>${td('<b>Adı soyadı</b>','text-align:left;background:#f2f3f7')}${td(esc(x.o.ad),'text-align:left;font-weight:700')}${td('<b>No</b>','background:#f2f3f7')}${td(esc(x.o.no)||'—')}${td('<b>Şube</b>','background:#f2f3f7')}${td(esc(x.o.sube)||'—')}${td('<b>Kitapçık</b>','background:#f2f3f7')}${td(esc(x.o.kit))}${td('<b>Sıra</b>','background:#f2f3f7')}${td(`${i+1} / ${L.length}`)}</tr></table>`;
+    h+=bar('DERS BAZINDA SONUÇLAR')+`<table ${T}><tr><th ${th}>Ders</th><th ${th}>Doğru</th><th ${th}>Yanlış</th><th ${th}>Boş</th><th ${th}>Net</th><th ${th}>Sınıf ort. net</th><th ${th}>Katsayı</th><th ${th}>Ağırlıklı net</th></tr>${D.map(d=>{const p=x.p[d.id];return `<tr>${td(d.ad,'text-align:left;font-weight:700')}${td(p.d)}${td(p.y)}${td(p.b)}${td(fmt(p.net),'font-weight:700')}${td(fmt(ort(L,z=>z.p[d.id].net)))}${td(d.w)}${td(fmt(p.net*d.w))}</tr>`}).join('')}<tr style="background:#1B2A5C;color:#fff;font-weight:700">${td('TOPLAM','text-align:left;color:#fff')}${td(x.p.top.d,'color:#fff')}${td(x.p.top.y,'color:#fff')}${td(x.p.top.b,'color:#fff')}${td(fmt(x.p.top.net),'color:#fff')}${td(fmt(ort(L,z=>z.p.top.net)),'color:#fff')}${td('','color:#fff')}${td(fmt(x.p.agr),'color:#fff')}</tr></table>`;
+    h+=bar('SORU SORU CEVAPLAR')+D.filter(d=>key[d.id].some(k=>O.includes(k))).map(d=>`<table ${T} style="margin-top:6px"><tr><th ${th} style="width:90px">${d.ad}</th>${key[d.id].map((_,q)=>`<th ${th}>${q+1}</th>`).join('')}</tr><tr>${td('Anahtar','text-align:left')}${key[d.id].map(k=>td(O.includes(k)?k:'?')).join('')}</tr><tr>${td('Öğrenci','text-align:left')}${x.o.cev[d.id].map((c,q)=>{const k=key[d.id][q];const bg=!O.includes(k)?'#fff':!c?'#f2f3f7':c===k?'#e3f4e6':'#fbe3e3';return td(c==='*'?'Ç':c||'·',`font-weight:700;background:${bg}`)}).join('')}</tr></table>`).join('');
+    const zayif=D.map(d=>({d,r:x.p[d.id].say?x.p[d.id].net/x.p[d.id].say:1})).sort((a,b)=>a.r-b.r).slice(0,2).map(z=>z.d.ad).join(' ve ');
+    h+=bar('DEĞERLENDİRME')+`<div style="font-size:11px;padding:8px 2px;line-height:1.6">Öğrenci ${L.length} öğrenci arasında ${i+1}. sırada yer almıştır. Toplam ${x.p.top.d} doğru, ${x.p.top.y} yanlış ve ${x.p.top.b} boş ile ${fmt(x.p.top.net)} net, ${fmt(x.p.agr)} ağırlıklı net yapmıştır. Başarı oranına göre öncelikli çalışılması önerilen dersler: <b>${zayif}</b>.</div>`;
+    h+=`<div style="display:flex;gap:12px;margin-top:22px">${['Sınıf Öğretmeni','Rehber Öğretmen','Okul Müdürü'].map(t=>`<div style="flex:1;border:1px solid #dfe3ef;height:64px;padding:6px;text-align:center;font-size:10px"><b>${t}</b><div style="margin-top:30px;color:#5b6382">Ad Soyad / İmza</div></div>`).join('')}</div></div></div>`});
+  return h}
+function lib(){return new Promise((res,rej)=>{if(window.html2pdf)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';s.onload=res;s.onerror=()=>rej(new Error('PDF kütüphanesi yüklenemedi'));document.head.appendChild(s)})}
+$('pdf').addEventListener('click',async()=>{const m=$('pdfMsg');if(!ogr.length){m.textContent='Önce en az bir öğrenci kaydedin.';return}
+  const b=$('pdf');b.disabled=true;b.innerHTML='<span class="spin"></span>Hazırlanıyor…';m.textContent='PDF hazırlanıyor…';
+  try{await lib();const el=$('rapor');el.innerHTML=rapor();await document.fonts.ready;
+    const blob=await html2pdf().set({margin:[6,0,6,0],image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','avoid-all'],before:'.pb'}}).from(el).outputPdf('blob');
+    el.innerHTML='';indir(blob,`${(ayar.ad||'LGS Deneme').replace(/[^\p{L}\p{N} _-]/gu,'')} Toplu Sonuc.pdf`);m.textContent='PDF indirildi.'}
+  catch(e){m.textContent='PDF oluşturulamadı: '+((e&&e.message)||'hata')}
+  b.textContent='PDF toplu sonuç';b.disabled=false});
+$('csv').addEventListener('click',async()=>{const m=$('pdfMsg');if(!ogr.length){m.textContent='Önce öğrenci kaydedin.';return}
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=[['Sıra','Adı soyadı','No','Şube','Kitapçık',...D.flatMap(d=>[d.ad+' D',d.ad+' Y',d.ad+' Net']),'Toplam net','Ağırlıklı net']];
+  sirali().forEach((x,i)=>rows.push([i+1,x.o.ad,x.o.no,x.o.sube,x.o.kit,...D.flatMap(d=>[x.p[d.id].d,x.p[d.id].y,fmt(x.p[d.id].net)]),fmt(x.p.top.net),fmt(x.p.agr)]));
+  indir(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),'LGS Deneme Sonuclari.csv');m.textContent='CSV indirildi.'});
+$('yedekAl').addEventListener('click',()=>indir(new Blob([JSON.stringify({ayar,ogr})],{type:'application/json'}),'LGS Deneme Yedek.json'));
+$('yedekYukle').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);ayar={ad:j.ayar?.ad||'',tarih:j.ayar?.tarih||'',keys:{A:fix(j.ayar?.keys?.A),B:fix(j.ayar?.keys?.B)}};ogr=(j.ogr||[]).map(o=>({...o,cev:fix(o.cev)}));lsSave();apply();$('pdfMsg').textContent='Yedek yüklendi.'}).catch(()=>{$('pdfMsg').textContent='Yedek dosyası okunamadı.'})});
+
+// ---------- başlat ----------
+drawKey();yeni();
+{let j=null;try{j=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
+  if(j){ayar={ad:j.ayar?.ad||'',tarih:j.ayar?.tarih||'',keys:{A:fix(j.ayar?.keys?.A),B:fix(j.ayar?.keys?.B)}};ogr=(j.ogr||[]).map(o=>({...o,cev:fix(o.cev)}))}
+  else{ayar.ad='LGS Deneme Sınavı'}
+  apply();durum('Hazır')}
+function apply(){$('sAd').value=ayar.ad;$('sTarih').value=ayar.tarih;drawKey();drawSt();if(!$('sonuc').hidden)drawSonuc()}
+}
+</script>
+</body>
+</html>
